@@ -338,7 +338,19 @@ function warm() {
   idle(step);
 }
 let replanTimer = 0;
-const replanSoon = (ms = 220, drawTechniques = false) => { clearTimeout(replanTimer); replanTimer = setTimeout(()=>replan(drawTechniques), ms); };
+let pendingReplan = null;
+function flushPendingReplan() {
+  if (!pendingReplan) return;
+  clearTimeout(replanTimer);
+  const {project, drawTechniques} = pendingReplan;
+  pendingReplan = null;
+  if (project === S.project) replan(drawTechniques);
+}
+function replanSoon(ms = 220, drawTechniques = false) {
+  clearTimeout(replanTimer);
+  pendingReplan = {project: S.project, drawTechniques};
+  replanTimer = setTimeout(flushPendingReplan, ms);
+}
 let fontKey = '';
 let thumbFonts = null;
 async function ensureFonts() {
@@ -389,8 +401,10 @@ function drawCenterGuide(ctx, k) {
 function draw() {
   const c = $('view'), ctx = c.getContext('2d');
   const t0 = performance.now();
-  if (J.drawLayerPreview) J.drawLayerPreview(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
-  else S.renderer.frame(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
+  if (J.drawLayerPreview) {
+    if (J.drawLayerPreview(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow }) === false) return;
+  } else S.renderer.frame(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
+  S.displayedPlan = S.plan; S.displayedTime = S.t;
   if (S.plan.centerFree) drawCenterGuide(ctx, c.width / S.plan.W);
   const dt = performance.now() - t0;
   S.slow = S.playing ? (dt > 30 ? true : dt < 14 ? false : S.slow) : false;
@@ -410,7 +424,8 @@ function tick(now) {
     S.t = t; S.need = true;
     followTlPlayhead();
   }
-  if (S.need) { S.need = false; draw(); }
+  // The title dialog owns the shared preview videos while its time slider is open.
+  if (S.need && !$('simpleSettingsDlg')?.open) { S.need = false; draw(); }
 }
 function updateTimeUI() {
   $('timeNow').textContent = J.fmtTime(S.t);
@@ -1935,7 +1950,14 @@ function bind() {
   };
   document.querySelectorAll('.terms-open').forEach(b => b.addEventListener('click', openTerms));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close ? dlg.close() : dlg.removeAttribute('open'); });   // click on the backdrop
-  $('btnSave').addEventListener('click', () => J.saveFile(baseName() + '.jizura.json', JSON.stringify(Object.assign({}, S.project, { appVersion: '@VERSION@' }), null, 1)));
+  $('btnSave').addEventListener('click', () => {
+    flushPendingReplan();
+    // A global draw can still be seed-only. Save the actual cuts on a copy so
+    // saving never changes the editor's current draw or undo history.
+    const file = { ...S.project, appVersion: '@VERSION@' };
+    J.captureLocalLooks(file, S.plan);
+    J.saveFile(baseName() + '.jizura.json', JSON.stringify(file, null, 1));
+  });
   audioNameDefault = $('audioName').textContent;
   $('btnClearLyrics').addEventListener('click', clearLyrics);
   $('btnReset').addEventListener('click', () => {
@@ -2022,7 +2044,6 @@ async function loadAudioFile(f) {
     pause(); AP.load(f, a.buffer); S.audio = a;
     $('audioName').textContent = `${f.name}（${J.fmtTime(S.audio.duration)}・約${S.audio.bpm}BPM）`;
     S.project.audioName = f.name;
-    S.project.timing.snap = true;
     syncUI(); replan();
     return true;
   } catch (err) { if (my !== audioSeq) return false; pause(); AP.clear(); $('audioName').textContent = '読み込めませんでした: ' + err.message; S.audio = null; replan(); return false; }

@@ -1,10 +1,12 @@
 # Manual publication
 
-## Publishing v1.5.4
+## Publishing v1.5.5
 
-Upload the contents of the new `upload/` folder and attach `JIZURA-Layer-Studio-v1.5.4.zip` to your Release. Use the 1.5.4 entry in `CHANGELOG.md` for the release description. Both manuals, source files, licenses and verification tests are included.
+Upload the contents of the new `upload/` folder and attach `JIZURA-Layer-Studio-v1.5.5.zip` to your Release. Use the 1.5.5 entry in `CHANGELOG.md` for the release description. Both manuals, source files, licenses and verification tests are included.
 
-After publication, check the **v1.5.4** header in both languages and open each manual from **User guide**. Updating from 1.5.3 requires only adding and replacing files.
+After publication, check the **v1.5.5** header in both languages and open each manual from **User guide**. Replace existing files to update from 1.5.4.
+
+Fine-tune the colors, redraw a cue, turn off Snap to beat and save a project JSON file. In another tab, open the JSON and reload the original song, background video and external spectrum files one at a time. At each step, check the saved cuts, effects, colors and snap setting. While paused, use Shift+Left/Right to check that the video and custom band update together.
 
 Open **Blacklist…** beside **Motion library…**, exclude one part in the current cut, then return it to future draws using **Allow again**. To check the JSON round trip, export the list before removing the entry, then choose **Merge from JSON…** to restore it.
 

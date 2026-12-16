@@ -1,3 +1,12 @@
+## 1.5.5 — 2026-12-16
+
+- プロジェクトJSONに各字幕のカット構成・演出・配色を記録し、JSONを開いたときや音源を読み込んだときに、一部の演出や色が変わる問題を修正しました。配色微調整後の色と、連続するつなぎの長さも保持します。
+- 音源の読み込み時に「拍にスナップ」のオン／オフを保持します。旧JSONにカット情報がない場合は、元の音源を読み込んで演出を確認してから保存してください。
+- 一時停止中に字幕を移動した際、背景動画や外部スペアナのフレームが揃ってから、映像・字幕・空ける領域の点線をまとめて更新します。
+- Project JSON now records each cue’s cuts, effects and colors. Reopening a project or reloading audio preserves the saved look, including fine-tuned colors and the durations of consecutive transitions.
+- Loading audio preserves the Snap to beat setting. If an older project lacks cut details, load the original song and check the result before saving a new copy.
+- When seeking while paused, the preview waits for the background video and external spectrum frames, then updates the picture, lyrics and keep-clear guide together.
+
 ## 1.5.4 — 2026-11-26
 
 - 「モーションライブラリ…」の右隣に「ブラックリスト…」を追加。現在のカットから背景や装飾などを個別に選ぶと、次にその種類の部品を抽選するときから除外します。「やっぱり使う」で再び候補に戻せます。

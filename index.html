@@ -689,7 +689,7 @@ dialog.motion-library { box-sizing: border-box; width: min(980px, calc(100vw - 2
 </div>
 <div id="app">
   <header class="bar">
-    <div class="brand"><span class="mark" aria-hidden="true">字面</span><span class="word">JIZURA Layer Studio</span><span class="tag">cityedge fork</span><span class="ver">v1.5.4</span></div>
+    <div class="brand"><span class="mark" aria-hidden="true">字面</span><span class="word">JIZURA Layer Studio</span><span class="tag">cityedge fork</span><span class="ver">v1.5.5</span></div>
     <div class="proj">
       <input id="songTitle" type="text" placeholder="曲名（タイトルカード・HUDに表示）" aria-label="曲名">
       <input id="songArtist" type="text" placeholder="アーティスト" aria-label="アーティスト">
@@ -972,7 +972,7 @@ dialog.motion-library { box-sizing: border-box; width: min(980px, calc(100vw - 2
 <dialog id="termsDlg" class="terms publication-dialog" aria-labelledby="termsTitle">
   <form method="dialog">
     <h2 id="termsTitle" tabindex="-1">利用について</h2>
-    <div class="terms-main"><p class="terms-big">JIZURA Layer Studio</p><p>cityedge fork · v1.5.4</p></div>
+    <div class="terms-main"><p class="terms-big">JIZURA Layer Studio</p><p>cityedge fork · v1.5.5</p></div>
     <p>本アプリは、hakoniwa氏の「JIZURA」を基に、cityedgeが字幕レイヤー制作向けに改変した非公式派生版です。原版の作者が本派生版の開発・保守を担当するものではありません。</p>
     <p><a href="https://github.com/852wa/JIZURA" target="_blank" rel="noopener">原版 JIZURA — hakoniwa</a></p>
     <p>出力動画を利用するために、本アプリのMITライセンス表示を動画へ付ける必要はありません。歌詞・音楽・画像・動画・フォントなど、使用する素材の権利と利用条件は個別に確認してください。</p>
@@ -1454,7 +1454,7 @@ Exhibit B - &quot;Incompatible With Secondary Licenses&quot; Notice
   <form method="dialog">
     <h2 id="guideTitle" tabindex="-1">JIZURA Layer Studio 利用ガイド</h2>
     <p>字幕の演出を作り、背景・音源付きの動画、または編集ソフトで重ねるフロント／マット動画として保存できます。</p>
-    <p><a class="full-manual" href="user_guide.md" target="_blank" rel="noopener">v1.5.4 詳細ユーザーマニュアル（Markdown）</a>には、各設定・合成手順・保存データを詳しく掲載しています。</p>
+    <p><a class="full-manual" href="user_guide.md" target="_blank" rel="noopener">v1.5.5 詳細ユーザーマニュアル（Markdown）</a>には、各設定・合成手順・保存データを詳しく掲載しています。</p>
     <h3>まず1本作る</h3>
     <ol class="guide-steps">
       <li><strong>字幕と素材を読み込む</strong><p>「SRTを読み込む」でUTF-8のSRTを選び、音源と作業用背景（画像・動画）を読み込みます。SRTなしで字幕を直接入力することもできます。保存済みプロジェクトを再開する場合はJSONを開き、素材だけを読み直してください。SRTを読み直すと、復元した字幕・フィラー・個別演出を置き換えます。</p></li>
@@ -1503,6 +1503,7 @@ Exhibit B - &quot;Incompatible With Secondary Licenses&quot; Notice
     <h3>プレビュー・書体</h3>
     <p>ループの初期値はOFF。OFF・全体・行・カットの選択はブラウザに保存して次回復元し、プロジェクト初期化でも保持します。プロジェクトJSONには含めません。全体ループは曲の最後まで再生して0秒に戻り、字幕のない前奏・後奏も含みます。音源がないときは演出の最後まで。行／カットループは対象の区間だけを繰り返します。</p>
     <p>Space：再生／停止。左右：2秒移動。Shift＋左右：字幕移動。A／D：1フレーム、Shift＋A／D：1秒移動。R：全体のおまかせ。入力欄やダイアログでは通常のショートカットを実行しません。</p>
+    <p>一時停止中に字幕を移動すると、動画のフレームが揃ってから映像・字幕・空ける領域の点線を一緒に更新します。点線は字幕の時刻に従います。</p>
     <p>速度は1倍・0.8倍・2/3倍・0.5倍。音程を維持し、出力速度には影響しません。音声が不調なら「旧1×」を選べます。通常再生の失敗時も旧方式へ自動切替します。全体の再抽選は最初の字幕の0.5秒前へ、字幕ガチャは再生中なら対象の0.3秒前、停止中なら開始時刻へ移動します。</p>
     <p>PCでは中央ペイン全体を縦スクロールし、演出カードの増減でもプレビューサイズとスクロール位置を維持します。スマホはページ全体をスクロールします。</p>
     <p>詳細設定と簡易動画タイトルには、PCのインストール済みフォントを一覧・絞り込み・見本から選ぶ補助ボタンがあります。対応ブラウザと許可が必要です。取得できない場合は名前を入力してください。フォント本体と一覧は保存せず、利用するPCにも同じフォントが必要です。内蔵書体はGoogle Fontsから取得するものがあります。</p>
@@ -1524,11 +1525,12 @@ Exhibit B - &quot;Incompatible With Secondary Licenses&quot; Notice
     <p><strong>フロントだけ：</strong>マット生成を省いて黒背景の無音動画を1本出力します。後から出力したマットとの一致は保証しません。半透明の再現には対応ペアが必要です。二値フロントの空白は黒、黒い描画要素はRGB 030303として扱いますが、圧縮後の値には誤差があります。</p>
     <p>MP4出力はChrome／EdgeのPC版を推奨します。WebCodecs・H.264、音声付き簡易動画にはAAC対応が必要です。書き出し中はタブを開いたままにしてください。高解像度・長時間ではメモリを多く使います。</p>
     <h3>保存・再開・プロジェクト初期化</h3>
-    <p>現在の字幕・設定はブラウザへ自動保存しますが、バックアップには「保存」でJSONを書き出してください。JSONを開けば編集済み字幕とフィラーも戻ります。音源・背景・外部スペアナは別途読み込みます。音源・フォント本体はブラウザへ保存しません。</p>
+    <p>字幕と設定はブラウザへ自動保存します。上部の「保存」で、各字幕のカット構成・演出・配色を含むJSONを書き出せます。「開く」で字幕とフィラーも復元します。SRTを再度読み込むと、復元した字幕が置き換わります。</p>
+    <p>再開時は音源・背景・外部スペアナを選び直します。音源を再解析しても保存済みの演出と「拍にスナップ」の設定を保持します。旧JSONで演出が違って見えたら、元の音源を読み込んで確認してから保存してください。</p>
     <p><strong>「プロジェクト初期化」</strong>は現在の字幕・フィラー・区切り・演出・ロック・素材の読み込み・スペアナ・透明度・出力・タイトル設定・再生位置・履歴を初期状態へ戻します。出力の一時保存リンクも消え、自動保存は初期状態に置き換わります。確認後はUndoできません。</p>
     <p><strong>共通ライブラリは削除しません。</strong>ユーザーテーマなど曲をまたいで使うデータと、画面の言語・表示モード・プレビュー音量は保持します。PC上の素材、保存済みJSON、出力動画も削除しません。共通データの削除はそれぞれの管理画面で行います。</p>
     <p>「利用について」は右ペイン最下部にあります。権利・ライセンス・素材の取り扱いを確認できます。</p>
-    <div class="terms-foot"><span class="muted">cityedge fork · v1.5.4</span><button value="close" class="primary" autofocus>閉じる</button></div>
+    <div class="terms-foot"><span class="muted">cityedge fork · v1.5.5</span><button value="close" class="primary" autofocus>閉じる</button></div>
   </form>
 </dialog>
 
@@ -4549,7 +4551,7 @@ J.plan = (project, audio) => {
   const zoneOf = () => (zones ? Object.assign({}, zones[0]) : null);
   if (zones && en.bg) en.bg.bigChar = false;               // the one background that draws the lyric itself (big, centred)
   const plan = {
-    version: 1, generator: 'JIZURA', appVersion: '1.5.4', title, artist, W, H, fps: project.fps || 30,
+    version: 1, generator: 'JIZURA', appVersion: '1.5.5', title, artist, W, H, fps: project.fps || 30,
     duration: tm.duration, styleKey: project.style, style: st, fx, seed: project.seed,
     lines: [], cuts: [], events: [], beats: audio && audio.beats ? audio.beats.slice() : [],
     hud: fx.hud === 'on' ? true : fx.hud === 'off' ? false : !!st.hud,
@@ -4831,7 +4833,12 @@ J.plan = (project, audio) => {
           enter = joinSaved.enter; inDur = joinSaved.inDur; prevCut.exit = joinSaved.prevExit; prevCut.outDur = joinSaved.prevOut;
           trans = null; transP = {}; transDur = 0;
         } else {
-          if (J.TRANS[trans]?.overlap) transDur = J.transitionDuration(trans, dur, outDur);
+          if (J.TRANS[trans]?.overlap) {
+            // A later join can remove this cut's exit. Reopening its snapshot
+            // must not lengthen an overlap that was capped by the original exit.
+            const limit = J.transitionDuration(trans, dur, outDur);
+            transDur = LS?.trans === trans && LS.transDur > 0 ? Math.min(LS.transDur * pitch, limit) : limit;
+          }
           if (J.TRANS[trans]?.overlap?.incoming === 'keep') { enter = joinSaved.enter; inDur = joinSaved.inDur; }
           else { enter = 'cut'; inDur = ov.randomDraw ? Math.min(0.12, dur * 0.08) : 0.12; }
           prevCut.exit = 'cut'; prevCut.outDur = 0;
@@ -38241,16 +38248,34 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : value &
 // sparse pools, so neither expansion nor object insertion order invalidates a draw.
 const poolContext = enabled => Object.fromEntries(Object.entries(enabled || {}).map(([g, items]) =>
   [g, Object.fromEntries(Object.entries(items || {}).filter(([, value]) => value === false))]).filter(([, items]) => Object.keys(items).length));
+// Compare what the renderer uses. An accent draw's "mode" describes how the
+// colors were picked, and rotated palettes can carry another scheme's flags.
+const colorContext = colors => {
+  if (!colors) return colors;
+  const result = { ...colors };
+  delete result.mode;
+  const {palette, paletteStyle} = result;
+  if (Array.isArray(palette) && palette.length && Object.hasOwn(J.STYLES, paletteStyle))
+    result.palette = J.paletteForStyle(J.STYLES[paletteStyle].schemes, palette);
+  return result;
+};
 const normalizeLookContext = values => {
   if (!Array.isArray(values)) return values;
-  const result = values.slice(); result[4] = poolContext(result[4]); return result;
+  const result = values.slice();
+  result[4] = poolContext(result[4]);
+  result[6] = colorContext(result[6]);
+  // Keep the two legacy slots before pitch. Saved cuts already carry their
+  // timing, so decoded song duration and beat detection must not discard them.
+  result[23] = null;
+  result[24] = null;
+  return result;
 };
 const savedLookContext = context => {
   try { return JSON.stringify(canonical(normalizeLookContext(JSON.parse(context)))); } catch { return null; }
 };
-J.localLookContext = (p, audio) => JSON.stringify(canonical(normalizeLookContext([
+J.localLookContext = p => JSON.stringify(canonical(normalizeLookContext([
   ...['style','mood','seed','fx','enabled','fonts','colors','extra','wa','horror','typo','kinetic','lang','unify','typeset','centerDir','centerFree','aspect','fps'].map(k => p[k]),
-  p.timing?.bpm, p.timing?.offset, p.timing?.snap, p.timing?.lineScale, audio?.duration, audio?.beats,
+  p.timing?.bpm, p.timing?.offset, p.timing?.snap, p.timing?.lineScale, null, null,
   ...(J.normalizeMotionPitch(p.motionPitch) === 1 ? [] : [J.normalizeMotionPitch(p.motionPitch)]),
 ])));
 const cueKey = (text, start, end, part, ov) => JSON.stringify([text, start, end, part, ov]);
@@ -38263,17 +38288,17 @@ J.localLookFor = (p, ln, ov, index, start, end) => {
   return null;
 };
 const plan = J.plan;
-J.plan = (p, audio) => plan({ ...p, _localLookContext: J.localLookContext(p, audio), _savedLocalLookContext: savedLookContext(p.localLooks?.context) }, audio);
-J.captureLocalLooks = (p, current, audio) => {
+J.plan = (p, audio) => plan({ ...p, _localLookContext: J.localLookContext(p), _savedLocalLookContext: savedLookContext(p.localLooks?.context) }, audio);
+J.captureLocalLooks = (p, current) => {
   const lines = {};
   current.lines.forEach(ln => {
     const i = ln.index, cuts = J.lineSnapshot(current, i), id = p.subtitleCues?.[i]?.id ?? ('line-' + i);
     if (cuts) lines[id] = { key: cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[i] || {}), cuts };
   });
-  p.localLooks = { context: J.localLookContext(p, audio), lines };
+  p.localLooks = { context: J.localLookContext(p), lines };
 };
-J.rekeyLocalLooks = (p, current, audio) => {
-  p.localLooks.context = J.localLookContext(p, audio);
+J.rekeyLocalLooks = (p, current) => {
+  p.localLooks.context = J.localLookContext(p);
   for (const ln of current.lines) {
     const key = p.subtitleCues?.[ln.index]?.id ?? ('line-' + ln.index), entry = p.localLooks.lines[key];
     if (entry) entry.key = cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[ln.index] || {});
@@ -38297,7 +38322,7 @@ const globalKeys = [...ruleKeys, 'seed', 'unify', 'typeset'];
 J.globalLookBaseline = (p, current) => {
   const values = Object.fromEntries(globalKeys.map(k => [k, clone(p[k] ?? null)]));
   values.lookTheme = J.normalizeLookTheme(values.lookTheme, p);
-  const signature = { ...values, enabled: poolContext(values.enabled) };
+  const signature = { ...values, enabled: poolContext(values.enabled), colors: colorContext(values.colors) };
   // No-theme signatures match projects saved before themes were introduced.
   if (!signature.lookTheme) delete signature.lookTheme;
   const context = JSON.stringify(canonical(signature));
@@ -39809,7 +39834,19 @@ function warm() {
   idle(step);
 }
 let replanTimer = 0;
-const replanSoon = (ms = 220, drawTechniques = false) => { clearTimeout(replanTimer); replanTimer = setTimeout(()=>replan(drawTechniques), ms); };
+let pendingReplan = null;
+function flushPendingReplan() {
+  if (!pendingReplan) return;
+  clearTimeout(replanTimer);
+  const {project, drawTechniques} = pendingReplan;
+  pendingReplan = null;
+  if (project === S.project) replan(drawTechniques);
+}
+function replanSoon(ms = 220, drawTechniques = false) {
+  clearTimeout(replanTimer);
+  pendingReplan = {project: S.project, drawTechniques};
+  replanTimer = setTimeout(flushPendingReplan, ms);
+}
 let fontKey = '';
 let thumbFonts = null;
 async function ensureFonts() {
@@ -39860,8 +39897,10 @@ function drawCenterGuide(ctx, k) {
 function draw() {
   const c = $('view'), ctx = c.getContext('2d');
   const t0 = performance.now();
-  if (J.drawLayerPreview) J.drawLayerPreview(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
-  else S.renderer.frame(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
+  if (J.drawLayerPreview) {
+    if (J.drawLayerPreview(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow }) === false) return;
+  } else S.renderer.frame(ctx, S.plan, S.t, { scale: c.width / S.plan.W, fast: S.playing && S.slow });
+  S.displayedPlan = S.plan; S.displayedTime = S.t;
   if (S.plan.centerFree) drawCenterGuide(ctx, c.width / S.plan.W);
   const dt = performance.now() - t0;
   S.slow = S.playing ? (dt > 30 ? true : dt < 14 ? false : S.slow) : false;
@@ -39881,7 +39920,8 @@ function tick(now) {
     S.t = t; S.need = true;
     followTlPlayhead();
   }
-  if (S.need) { S.need = false; draw(); }
+  // The title dialog owns the shared preview videos while its time slider is open.
+  if (S.need && !$('simpleSettingsDlg')?.open) { S.need = false; draw(); }
 }
 function updateTimeUI() {
   $('timeNow').textContent = J.fmtTime(S.t);
@@ -41406,7 +41446,14 @@ function bind() {
   };
   document.querySelectorAll('.terms-open').forEach(b => b.addEventListener('click', openTerms));
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close ? dlg.close() : dlg.removeAttribute('open'); });   // click on the backdrop
-  $('btnSave').addEventListener('click', () => J.saveFile(baseName() + '.jizura.json', JSON.stringify(Object.assign({}, S.project, { appVersion: '1.5.4' }), null, 1)));
+  $('btnSave').addEventListener('click', () => {
+    flushPendingReplan();
+    // A global draw can still be seed-only. Save the actual cuts on a copy so
+    // saving never changes the editor's current draw or undo history.
+    const file = { ...S.project, appVersion: '1.5.5' };
+    J.captureLocalLooks(file, S.plan);
+    J.saveFile(baseName() + '.jizura.json', JSON.stringify(file, null, 1));
+  });
   audioNameDefault = $('audioName').textContent;
   $('btnClearLyrics').addEventListener('click', clearLyrics);
   $('btnReset').addEventListener('click', () => {
@@ -41493,7 +41540,6 @@ async function loadAudioFile(f) {
     pause(); AP.load(f, a.buffer); S.audio = a;
     $('audioName').textContent = `${f.name}（${J.fmtTime(S.audio.duration)}・約${S.audio.bpm}BPM）`;
     S.project.audioName = f.name;
-    S.project.timing.snap = true;
     syncUI(); replan();
     return true;
   } catch (err) { if (my !== audioSeq) return false; pause(); AP.clear(); $('audioName').textContent = '読み込めませんでした: ' + err.message; S.audio = null; replan(); return false; }
@@ -41622,13 +41668,28 @@ J.layerSession = session;
 J.pausePreviewMedia = () => { for (const m of [session.background, session.front, session.matte]) if (m?.video) m.el.pause(); };
 let renderer = null, spectrumPreview = null;
 const dirty = () => { if (J.ui) J.ui.need = true; };
+function watchPreviewVideo(m) {
+  if (m.video) for (const event of ['seeked', 'loadeddata', 'error']) m.el.addEventListener(event, dirty);
+}
 function syncMedia(m, t, playing) {
-  if (!m?.video) return;
+  if (!m?.video || m.el.error) return true;
   const v = m.el, target = Math.max(0, Math.min(t, m.duration - 0.001));
   const rate = J.ui.previewRate || 1;
   if (v.playbackRate !== rate) v.playbackRate = rate;
-  if (!v.seeking && Math.abs(v.currentTime - target) > (playing ? 0.15 : 0.0005)) v.currentTime = target;
-  if (playing && t < m.duration) { if (v.paused) v.play().catch(() => {}); } else v.pause();
+  if (!playing) {
+    v.pause();
+    // currentTime can report the new target while drawImage still sees the old frame.
+    // Track the requested time separately because currentTime can also be rounded.
+    if (m.pausedPreviewTarget !== target) {
+      if (v.seeking || v.currentTime !== target) v.currentTime = target;
+      m.pausedPreviewTarget = target;
+    }
+    return !v.seeking && v.readyState >= 2;
+  }
+  m.pausedPreviewTarget = null;
+  if (!v.seeking && Math.abs(v.currentTime - target) > 0.15) v.currentTime = target;
+  if (t < m.duration) { if (v.paused) v.play().catch(() => {}); } else v.pause();
+  return true;
 }
 function fit(ctx, m, w, h) {
   const ratio = Math.min(w / m.width, h / m.height), dw = m.width * ratio, dh = m.height * ratio;
@@ -41637,22 +41698,27 @@ function fit(ctx, m, w, h) {
 J.drawLayerPreview = (ctx, plan, t, opt) => {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   const display = opt?.simpleSettingsPreview ? 'composite' : session.preview;
+  const playing = J.previewRunning();
+  const backgroundReady = syncMedia(session.background, t, playing);
+  const external = J.ui.project.spectrumMode === 'external';
+  const showsSpectrum = external && session.front && t < J.spectrumDuration(session.front, session.matte);
+  let spectrumReady = true;
+  for (const m of [session.front, session.matte]) {
+    if (external) { if (!syncMedia(m, t, playing)) spectrumReady = false; }
+    else if (m?.video && !m.el.paused) m.el.pause();
+  }
+  // Leave the entire previous composite, including its editing guide, on screen until ready.
+  if ((display === 'composite' && !backgroundReady) || (showsSpectrum && !spectrumReady)) return false;
   const mode = J.normalizeLayerMode(J.ui.project.layerMode);
   const opacity = J.normalizeBackgroundOpacity(J.ui.project.layerBackgroundOpacity);
   if (!renderer || renderer.w !== w || renderer.h !== h || renderer.mode !== mode) { renderer = new J.LayerRenderer(w, h, mode, opacity); spectrumPreview = null; }
   renderer.backgroundOpacity = opacity;
   renderer.hideDecorativeText = J.ui.project.hideDecorativeText === true;
   let pixels = renderer.draw(plan, t, opt.fast);
-  const playing = J.previewRunning();
-  syncMedia(session.background, t, playing);
-  for (const m of [session.front, session.matte]) {
-    if (J.ui.project.spectrumMode === 'external') syncMedia(m, t, playing);
-    else if (m?.video && !m.el.paused) m.el.pause();
-  }
   if (J.ui.project.spectrumMode === 'generated') {
     const native = J.drawNativeSpectrumPixels(w, h, t);
     if (native) pixels = J.composeLayerPixels(native, pixels, mode);
-  } else if (J.ui.project.spectrumMode !== 'none' && session.front && t < J.spectrumDuration(session.front, session.matte)) {
+  } else if (showsSpectrum && !session.front.el.error && !session.matte?.el.error) {
     if (!spectrumPreview || spectrumPreview.front !== session.front || spectrumPreview.matte !== session.matte)
       spectrumPreview = new J.SpectrumReader(session.front, session.matte, w, h);
     if (session.front.el.readyState >= 2 && (!session.matte || session.matte.el.readyState >= 2)) {
@@ -41665,7 +41731,7 @@ J.drawLayerPreview = (ctx, plan, t, opt) => {
   if (display === 'matte') ctx.drawImage(renderer.pair(pixels).matte, 0, 0);
   else if (display === 'front') ctx.drawImage(renderer.pair(pixels).front, 0, 0);
   else {
-    if (session.background) fit(ctx, session.background, w, h);
+    if (session.background && !session.background.el.error) fit(ctx, session.background, w, h);
     let title = null;
     try {
       const s = J.ui.project.simpleExport;
@@ -41678,6 +41744,7 @@ J.drawLayerPreview = (ctx, plan, t, opt) => {
     J.drawSimpleTitle(ctx, title, 'text');
   }
   ctx.restore();
+  return true;
 };
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 function button(id, text, fn) { const b = el('button', text); b.type = 'button'; b.id = id; b.addEventListener('click', fn); return b; }
@@ -41725,7 +41792,7 @@ async function loadMedia(key, file, videoOnly) {
   if (key === 'front' && session.front) clearMedia('matte');
   session[key]?.dispose(); session[key] = m;
   if (key === 'front') J.ui.project.spectrumMode = 'external';
-  if (m.video) { m.el.addEventListener('seeked', dirty); m.el.addEventListener('loadeddata', dirty); }
+  watchPreviewVideo(m);
   $('layerName-' + key).textContent = file.name;
   if (key !== 'background') J.uiApi.replan();
   status(tr('読み込みました。素材はこの作業中だけ保持します。', 'Loaded. Media is kept for this editing session only.'));
@@ -41745,7 +41812,7 @@ async function loadSpectrumPair(frontFile, matteFile) {
   try { J.validateSpectrum(front, matte, J.ui.project.fps); } catch (e) { dispose(); throw e; }
   for (const [key, media] of [['front', front], ['matte', matte]]) {
     session[key]?.dispose(); session[key] = media;
-    media.el.addEventListener('seeked', dirty); media.el.addEventListener('loadeddata', dirty);
+    watchPreviewVideo(media);
     $('layerName-' + key).textContent = media.name;
   }
   J.ui.project.spectrumMode = 'external';
@@ -42630,6 +42697,7 @@ document.addEventListener('DOMContentLoaded', () => {
 const $ = id => document.getElementById(id), tr = J.layerText;
 let drag = null, pending = 0;
 const target = () => J.ui?.plan && J.cueAtTime(J.ui.plan,J.ui.t);
+const showingTarget = () => J.ui.displayedPlan === J.ui.plan && J.ui.displayedTime === J.ui.t;
 function geometry() {
   const S = J.ui, line = target();
   if (!S?.plan || J.freeAreaMode(S.project) !== 'custom' || !line?.text.length || line.interlude) return null;
@@ -42713,7 +42781,7 @@ J.initFreeAreaUI = () => {
   const door=document.createElement('button');
   door.type='button';door.id='freeAreaDoor';door.hidden=true;
   $('viewport').append(door);
-  const canToggle=()=>!drag && !J.ui.exporting && !J.layerSession?.busy;
+  const canToggle=()=>showingTarget() && !drag && !J.ui.exporting && !J.layerSession?.busy;
   door.addEventListener('pointerdown',e=>{
     if(e.button===0 && canToggle()) pauseAtPreviewTime();
   });
@@ -42749,7 +42817,7 @@ J.initFreeAreaUI = () => {
   }
   const canvas=$('view');
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0||J.ui.exporting||J.layerSession?.busy)return;
+    if(e.button!==0||!showingTarget()||J.ui.exporting||J.layerSession?.busy)return;
     const g=geometry(),kind=g&&hit(e,g);if(!kind)return;
     e.preventDefault();e.stopImmediatePropagation();
     pauseAtPreviewTime();J.uiApi.pushEdit();keepLooks();J.ensureFreeAreas(J.ui.project,J.ui.plan.lines);

@@ -1,6 +1,6 @@
 # User guide — JIZURA Layer Studio
 
-This is the short workflow for v1.5.4. See the [detailed user manual](../user_guide.en.md) for retained JIZURA features, including fonts, colors, techniques, locks and individual cut editing.
+This is the short workflow for v1.5.5. See the [detailed user manual](../user_guide.en.md) for retained JIZURA features, including fonts, colors, techniques, locks and individual cut editing.
 
 [日本語](LAYER_WORKFLOW.md) · [README](../README.en.md)
 
@@ -136,7 +136,9 @@ Detailed font addition and simple-video title settings can list installed PC fon
 
 ## Save and limitations
 
-Save project JSON explicitly; autosave is a convenience. Subtitles, effects and placement persist, but actual background, spectrum and song files do not. Reselect media after reopening JSON; cues and fillers are already restored, so do not reimport SRT. Save before language switching, which reloads the page.
+Use **Save** to record each cue’s cuts, effects and colors in project JSON. Save before switching languages, which reloads the page. Use **Open** to restore cues and fillers, then reselect the original song, background and external spectrum files. Importing SRT again replaces the restored cues.
+
+Analyzing the song again preserves saved effects and the Snap to beat setting. Older projects may lack some cut details. Load the original song and check the result before saving a new copy. [Saving and resuming](../user_guide.en.md#saving-and-resuming)
 
 Reset project clears current subtitles, effects, media and history while retaining shared user themes, the motion library and interface preferences. Delete shared items in their management dialogs; back them up as dedicated JSON first.
 

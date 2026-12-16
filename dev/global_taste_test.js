@@ -84,3 +84,35 @@ test('import expansion and property order preserve snapshots, including legacy c
   p.enabled.layout.center=p.enabled.layout.center===false;
   assert.notEqual(J.localLookContext(p),previousContext);
 });
+
+test('legacy cue draws survive missing or re-analyzed audio and palette import normalization', () => {
+  const audio = {duration:20, beats:[0, .48, .99, 1.52, 2, 2.48, 3, 3.51, 4]};
+  for (const style of ['noir', 'synth80']) {
+    let p = fixture(true, false);
+    p.style = style;
+    p.motionPitch = .8;
+    const schemes = J.STYLES[style].schemes;
+    p.colors = {enabled:false, paletteStyle:style, palette:[...schemes.slice(1),schemes[0]]};
+    p = J.prepareCueReroll(p,J.plan(p,audio),0,audio,'mood');
+    p = J.prepareGlobalAppearance(p,J.plan(p,audio),audio,'accent',J.rng(73),J.randomPalette('#001122',J.rng(34)));
+    const before = copy(J.plan(p,audio).cuts);
+    const saved = copy(p), context = JSON.parse(saved.localLooks.context);
+    context[6] = saved.colors;
+    context[23] = audio.duration;
+    context[24] = audio.beats;
+    saved.localLooks.context = JSON.stringify(context);
+    delete saved.colors.mode;
+    saved.colors.palette = J.paletteForStyle(schemes,saved.colors.palette);
+    for (const media of [null,audio,{duration:20.001,beats:[.3,.8,1.3,1.8,2.3]}]) {
+      const restored = J.plan(saved,media);
+      assert.deepEqual(copy(restored.cuts),before);
+      assert.deepEqual(copy(restored.beats),media?.beats || []);
+    }
+    const signature = J.localLookContext(saved);
+    saved.timing.snap = !saved.timing.snap;
+    assert.notEqual(J.localLookContext(saved),signature);
+    saved.timing.snap = !saved.timing.snap;
+    saved.colors.palette[0].bg = '#010203';
+    assert.notEqual(J.localLookContext(saved),signature);
+  }
+});

@@ -35,6 +35,18 @@ function fixture(filler = false) {
   p.overrides = Object.fromEntries(p.subtitleCues.map((_, i) => [i, { cuts: 1, layout: 'center', enter: 'fade', exit: 'fade' }]));
   return p;
 }
+test('a saved overlap keeps its shorter duration when the next transition removes the exit', () => {
+  const p = fixture();
+  p.overrides[1].trans = J.reviewTransitions[0];
+  p.overrides[2].trans = J.reviewTransitions[1];
+  const plan = J.plan(p), cut = plan.cuts.find(c => c.line === 1);
+  assert.equal(cut.outDur, 0);
+  cut.transDur = .43;
+  J.captureLocalLooks(p, plan);
+  const restored = J.plan(copy(p)).cuts.find(c => c.line === 1);
+  assert.equal(restored.trans, cut.trans);
+  assert.equal(restored.transDur, cut.transDur);
+});
 test('review selects only new joins; no repeated ID, retiming or unrelated edits; survives JSON', () => {
   for (const filler of [false, true]) for (const unify of [false, true]) {
     let p = fixture(filler); p.unify = unify;

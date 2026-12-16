@@ -55,16 +55,34 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : value &
 // sparse pools, so neither expansion nor object insertion order invalidates a draw.
 const poolContext = enabled => Object.fromEntries(Object.entries(enabled || {}).map(([g, items]) =>
   [g, Object.fromEntries(Object.entries(items || {}).filter(([, value]) => value === false))]).filter(([, items]) => Object.keys(items).length));
+// Compare what the renderer uses. An accent draw's "mode" describes how the
+// colors were picked, and rotated palettes can carry another scheme's flags.
+const colorContext = colors => {
+  if (!colors) return colors;
+  const result = { ...colors };
+  delete result.mode;
+  const {palette, paletteStyle} = result;
+  if (Array.isArray(palette) && palette.length && Object.hasOwn(J.STYLES, paletteStyle))
+    result.palette = J.paletteForStyle(J.STYLES[paletteStyle].schemes, palette);
+  return result;
+};
 const normalizeLookContext = values => {
   if (!Array.isArray(values)) return values;
-  const result = values.slice(); result[4] = poolContext(result[4]); return result;
+  const result = values.slice();
+  result[4] = poolContext(result[4]);
+  result[6] = colorContext(result[6]);
+  // Keep the two legacy slots before pitch. Saved cuts already carry their
+  // timing, so decoded song duration and beat detection must not discard them.
+  result[23] = null;
+  result[24] = null;
+  return result;
 };
 const savedLookContext = context => {
   try { return JSON.stringify(canonical(normalizeLookContext(JSON.parse(context)))); } catch { return null; }
 };
-J.localLookContext = (p, audio) => JSON.stringify(canonical(normalizeLookContext([
+J.localLookContext = p => JSON.stringify(canonical(normalizeLookContext([
   ...['style','mood','seed','fx','enabled','fonts','colors','extra','wa','horror','typo','kinetic','lang','unify','typeset','centerDir','centerFree','aspect','fps'].map(k => p[k]),
-  p.timing?.bpm, p.timing?.offset, p.timing?.snap, p.timing?.lineScale, audio?.duration, audio?.beats,
+  p.timing?.bpm, p.timing?.offset, p.timing?.snap, p.timing?.lineScale, null, null,
   ...(J.normalizeMotionPitch(p.motionPitch) === 1 ? [] : [J.normalizeMotionPitch(p.motionPitch)]),
 ])));
 const cueKey = (text, start, end, part, ov) => JSON.stringify([text, start, end, part, ov]);
@@ -77,17 +95,17 @@ J.localLookFor = (p, ln, ov, index, start, end) => {
   return null;
 };
 const plan = J.plan;
-J.plan = (p, audio) => plan({ ...p, _localLookContext: J.localLookContext(p, audio), _savedLocalLookContext: savedLookContext(p.localLooks?.context) }, audio);
-J.captureLocalLooks = (p, current, audio) => {
+J.plan = (p, audio) => plan({ ...p, _localLookContext: J.localLookContext(p), _savedLocalLookContext: savedLookContext(p.localLooks?.context) }, audio);
+J.captureLocalLooks = (p, current) => {
   const lines = {};
   current.lines.forEach(ln => {
     const i = ln.index, cuts = J.lineSnapshot(current, i), id = p.subtitleCues?.[i]?.id ?? ('line-' + i);
     if (cuts) lines[id] = { key: cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[i] || {}), cuts };
   });
-  p.localLooks = { context: J.localLookContext(p, audio), lines };
+  p.localLooks = { context: J.localLookContext(p), lines };
 };
-J.rekeyLocalLooks = (p, current, audio) => {
-  p.localLooks.context = J.localLookContext(p, audio);
+J.rekeyLocalLooks = (p, current) => {
+  p.localLooks.context = J.localLookContext(p);
   for (const ln of current.lines) {
     const key = p.subtitleCues?.[ln.index]?.id ?? ('line-' + ln.index), entry = p.localLooks.lines[key];
     if (entry) entry.key = cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[ln.index] || {});
@@ -111,7 +129,7 @@ const globalKeys = [...ruleKeys, 'seed', 'unify', 'typeset'];
 J.globalLookBaseline = (p, current) => {
   const values = Object.fromEntries(globalKeys.map(k => [k, clone(p[k] ?? null)]));
   values.lookTheme = J.normalizeLookTheme(values.lookTheme, p);
-  const signature = { ...values, enabled: poolContext(values.enabled) };
+  const signature = { ...values, enabled: poolContext(values.enabled), colors: colorContext(values.colors) };
   // No-theme signatures match projects saved before themes were introduced.
   if (!signature.lookTheme) delete signature.lookTheme;
   const context = JSON.stringify(canonical(signature));

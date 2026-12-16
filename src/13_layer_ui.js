@@ -7,13 +7,28 @@ J.layerSession = session;
 J.pausePreviewMedia = () => { for (const m of [session.background, session.front, session.matte]) if (m?.video) m.el.pause(); };
 let renderer = null, spectrumPreview = null;
 const dirty = () => { if (J.ui) J.ui.need = true; };
+function watchPreviewVideo(m) {
+  if (m.video) for (const event of ['seeked', 'loadeddata', 'error']) m.el.addEventListener(event, dirty);
+}
 function syncMedia(m, t, playing) {
-  if (!m?.video) return;
+  if (!m?.video || m.el.error) return true;
   const v = m.el, target = Math.max(0, Math.min(t, m.duration - 0.001));
   const rate = J.ui.previewRate || 1;
   if (v.playbackRate !== rate) v.playbackRate = rate;
-  if (!v.seeking && Math.abs(v.currentTime - target) > (playing ? 0.15 : 0.0005)) v.currentTime = target;
-  if (playing && t < m.duration) { if (v.paused) v.play().catch(() => {}); } else v.pause();
+  if (!playing) {
+    v.pause();
+    // currentTime can report the new target while drawImage still sees the old frame.
+    // Track the requested time separately because currentTime can also be rounded.
+    if (m.pausedPreviewTarget !== target) {
+      if (v.seeking || v.currentTime !== target) v.currentTime = target;
+      m.pausedPreviewTarget = target;
+    }
+    return !v.seeking && v.readyState >= 2;
+  }
+  m.pausedPreviewTarget = null;
+  if (!v.seeking && Math.abs(v.currentTime - target) > 0.15) v.currentTime = target;
+  if (t < m.duration) { if (v.paused) v.play().catch(() => {}); } else v.pause();
+  return true;
 }
 function fit(ctx, m, w, h) {
   const ratio = Math.min(w / m.width, h / m.height), dw = m.width * ratio, dh = m.height * ratio;
@@ -22,22 +37,27 @@ function fit(ctx, m, w, h) {
 J.drawLayerPreview = (ctx, plan, t, opt) => {
   const w = ctx.canvas.width, h = ctx.canvas.height;
   const display = opt?.simpleSettingsPreview ? 'composite' : session.preview;
+  const playing = J.previewRunning();
+  const backgroundReady = syncMedia(session.background, t, playing);
+  const external = J.ui.project.spectrumMode === 'external';
+  const showsSpectrum = external && session.front && t < J.spectrumDuration(session.front, session.matte);
+  let spectrumReady = true;
+  for (const m of [session.front, session.matte]) {
+    if (external) { if (!syncMedia(m, t, playing)) spectrumReady = false; }
+    else if (m?.video && !m.el.paused) m.el.pause();
+  }
+  // Leave the entire previous composite, including its editing guide, on screen until ready.
+  if ((display === 'composite' && !backgroundReady) || (showsSpectrum && !spectrumReady)) return false;
   const mode = J.normalizeLayerMode(J.ui.project.layerMode);
   const opacity = J.normalizeBackgroundOpacity(J.ui.project.layerBackgroundOpacity);
   if (!renderer || renderer.w !== w || renderer.h !== h || renderer.mode !== mode) { renderer = new J.LayerRenderer(w, h, mode, opacity); spectrumPreview = null; }
   renderer.backgroundOpacity = opacity;
   renderer.hideDecorativeText = J.ui.project.hideDecorativeText === true;
   let pixels = renderer.draw(plan, t, opt.fast);
-  const playing = J.previewRunning();
-  syncMedia(session.background, t, playing);
-  for (const m of [session.front, session.matte]) {
-    if (J.ui.project.spectrumMode === 'external') syncMedia(m, t, playing);
-    else if (m?.video && !m.el.paused) m.el.pause();
-  }
   if (J.ui.project.spectrumMode === 'generated') {
     const native = J.drawNativeSpectrumPixels(w, h, t);
     if (native) pixels = J.composeLayerPixels(native, pixels, mode);
-  } else if (J.ui.project.spectrumMode !== 'none' && session.front && t < J.spectrumDuration(session.front, session.matte)) {
+  } else if (showsSpectrum && !session.front.el.error && !session.matte?.el.error) {
     if (!spectrumPreview || spectrumPreview.front !== session.front || spectrumPreview.matte !== session.matte)
       spectrumPreview = new J.SpectrumReader(session.front, session.matte, w, h);
     if (session.front.el.readyState >= 2 && (!session.matte || session.matte.el.readyState >= 2)) {
@@ -50,7 +70,7 @@ J.drawLayerPreview = (ctx, plan, t, opt) => {
   if (display === 'matte') ctx.drawImage(renderer.pair(pixels).matte, 0, 0);
   else if (display === 'front') ctx.drawImage(renderer.pair(pixels).front, 0, 0);
   else {
-    if (session.background) fit(ctx, session.background, w, h);
+    if (session.background && !session.background.el.error) fit(ctx, session.background, w, h);
     let title = null;
     try {
       const s = J.ui.project.simpleExport;
@@ -63,6 +83,7 @@ J.drawLayerPreview = (ctx, plan, t, opt) => {
     J.drawSimpleTitle(ctx, title, 'text');
   }
   ctx.restore();
+  return true;
 };
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 function button(id, text, fn) { const b = el('button', text); b.type = 'button'; b.id = id; b.addEventListener('click', fn); return b; }
@@ -110,7 +131,7 @@ async function loadMedia(key, file, videoOnly) {
   if (key === 'front' && session.front) clearMedia('matte');
   session[key]?.dispose(); session[key] = m;
   if (key === 'front') J.ui.project.spectrumMode = 'external';
-  if (m.video) { m.el.addEventListener('seeked', dirty); m.el.addEventListener('loadeddata', dirty); }
+  watchPreviewVideo(m);
   $('layerName-' + key).textContent = file.name;
   if (key !== 'background') J.uiApi.replan();
   status(tr('読み込みました。素材はこの作業中だけ保持します。', 'Loaded. Media is kept for this editing session only.'));
@@ -130,7 +151,7 @@ async function loadSpectrumPair(frontFile, matteFile) {
   try { J.validateSpectrum(front, matte, J.ui.project.fps); } catch (e) { dispose(); throw e; }
   for (const [key, media] of [['front', front], ['matte', matte]]) {
     session[key]?.dispose(); session[key] = media;
-    media.el.addEventListener('seeked', dirty); media.el.addEventListener('loadeddata', dirty);
+    watchPreviewVideo(media);
     $('layerName-' + key).textContent = media.name;
   }
   J.ui.project.spectrumMode = 'external';

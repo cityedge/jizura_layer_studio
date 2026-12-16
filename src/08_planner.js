@@ -544,7 +544,12 @@ J.plan = (project, audio) => {
           enter = joinSaved.enter; inDur = joinSaved.inDur; prevCut.exit = joinSaved.prevExit; prevCut.outDur = joinSaved.prevOut;
           trans = null; transP = {}; transDur = 0;
         } else {
-          if (J.TRANS[trans]?.overlap) transDur = J.transitionDuration(trans, dur, outDur);
+          if (J.TRANS[trans]?.overlap) {
+            // A later join can remove this cut's exit. Reopening its snapshot
+            // must not lengthen an overlap that was capped by the original exit.
+            const limit = J.transitionDuration(trans, dur, outDur);
+            transDur = LS?.trans === trans && LS.transDur > 0 ? Math.min(LS.transDur * pitch, limit) : limit;
+          }
           if (J.TRANS[trans]?.overlap?.incoming === 'keep') { enter = joinSaved.enter; inDur = joinSaved.inDur; }
           else { enter = 'cut'; inDur = ov.randomDraw ? Math.min(0.12, dur * 0.08) : 0.12; }
           prevCut.exit = 'cut'; prevCut.outDur = 0;

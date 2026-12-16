@@ -1,5 +1,5 @@
 # JIZURA Layer Studio
-**Animated subtitle layers · cityedge fork · v1.5.4**
+**Animated subtitle layers · cityedge fork · v1.5.5**
 
 **Motion library…** saves a subtitle’s motion for previewing and applying to new lyrics. Export/import the shared collection as dedicated JSON. [Instructions](user_guide.en.md#motion-library)
 
@@ -92,7 +92,7 @@ New projects default to 30fps and 15 drawings/s. Spectrum export selects decoded
 
 Apply the matte with Darken, then the front with Lighten. Align both videos in time and size. For alpha-based compositing, white matte means transparent and black means opaque. Binary mode uses a binary matte. Alpha mode exports premultiplied RGB and a continuous inverse grayscale matte: result = front + background*(matte/255). Multiply the background by the matte, then add the front; do not apply alpha to the front again. Darken/Lighten is for binary pairs only. Lossy MP4 may introduce small color/edge changes. If Add is unavailable, use [Difference with two white layers](user_guide.en.md#when-add-is-unavailable-but-difference-is-available).
 
-Selected media stays in the browser; fonts are loaded from Google Fonts. Settings/subtitles are autosaved locally; save project JSON explicitly too. Background, spectrum and song files are not embedded: reselect them when reopening.
+The browser processes selected media locally and loads fonts from Google Fonts. Settings and lyrics autosave locally. Use **Save** to download a project JSON file that records each cue’s cuts, effects and colors. To resume, open the JSON and reload the original song, background and external spectrum files. Check older projects with the original song loaded. [Saving and resuming](user_guide.en.md#saving-and-resuming)
 
 MP4 needs WebCodecs and H.264 encoding support. Desktop Chrome / Edge is recommended; availability varies by browser/OS. Long/4K exports are not thoroughly verified; start with a short range.
 

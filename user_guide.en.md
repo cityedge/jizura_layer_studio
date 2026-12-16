@@ -1,10 +1,10 @@
-# JIZURA Layer Studio v1.5.4 User Manual
+# JIZURA Layer Studio v1.5.5 User Manual
 
 JIZURA Layer Studio animates lyrics and subtitles with typography, motion, graphics and ornaments. Create a **silent front/matte MP4 pair** for external compositing, or a **simple MP4 video** with an image/video background and optional audio already combined. Built on JIZURA's effects engine, it provides SRT editing, fillers, cue-level draws, themes, generated/external spectra and binary or translucent layer output.
 
 [Open app](https://cityedge.github.io/jizura_layer_studio/en/) · [README](README.en.md) · [日本語マニュアル](user_guide.md) · [Publishing instructions](docs/PUBLISHING.en.md)
 
-This manual describes the controls and behavior of v1.5.4.
+This manual describes the controls and behavior of v1.5.5.
 
 ## Contents
 
@@ -211,7 +211,7 @@ Dragging a cue moves its interval and causes internal cuts to be recalculated. I
 | BPM | A positive value supplies a regular beat grid; zero/unset allows analyzed beats |
 | Start | Initial placement for automatic direct-input timing |
 | Line duration | Duration scale for automatic direct-input timing |
-| Snap to beats | Moves relevant cuts or dragged times toward nearby beats |
+| Snap to beat | Aligns new cut boundaries with nearby beats. Loading audio preserves the on/off setting |
 | Clear manual timing | Removes direct-input timing overrides; hidden for SRT |
 
 Start and line-duration controls do not batch-shift or stretch SRT cues.
@@ -223,6 +223,8 @@ Start tap synchronization, listen to playback, and press TAP or Space when the d
 Tap synchronization is for direct subtitle input without SRT. With SRT, both the main and per-line tap buttons are disabled. Use time fields, timeline dragging or ±0.1s shifts instead. Importing SRT during tap synchronization ends the session and pauses playback. Use Clear lyrics to return to direct input and enable tap synchronization again. The tap pass can be undone using the edit undo controls.
 
 ## Playback and timeline
+
+While paused, use **Shift+Left/Right** to jump to a cue start. The preview waits for the background video and any visible external spectrum frames, then updates the picture, lyrics and dotted custom band together. The previous picture may stay visible briefly. The band follows subtitle timing. If a scene change falls just before or after the cue starts, use **A/D** to check one frame at a time.
 
 Play/pause, seek with the slider, toggle looping, and adjust preview volume or mute. Volume affects monitoring only.
 
@@ -984,11 +986,12 @@ Front-only output cannot reconstruct correct partial opacity. Export the matchin
 
 ## Saving and resuming
 
-Use Save to download JSON and Open to restore it. Project name primarily supplies the output filename; it does not create the original app's title card.
+Use **Save** in the header to download a project JSON file. Even immediately after Auto-compose, the file records the cuts, effects and colors applied to each cue. The project name primarily supplies the output filename.
 
 | Information | In JSON? |
 |---|---|
 | Cue text, start/end and filler identity | Yes |
+| Cut boundaries, applied effects and colors, transition durations and the Snap to beat setting | Yes |
 | Filler settings, style, effects, colors, font references, line/cut overrides and locks | Yes |
 | Aspect, resolution, fps, export range and spectrum layout | Yes |
 | Opacity mode, background color opacity and decorative-number hiding | Yes |
@@ -1006,7 +1009,15 @@ Use Save to download JSON and Open to restore it. Project name primarily supplie
 | PC font binaries | No |
 | Durable undo/look history or rendered MP4 files | No |
 
-Reload audio, background and external spectrum media when reopening. Audio/font binaries are not cached or restored by the app; install additional fonts on the PC. Opening JSON displays a reminder. Subtitles and fillers are already restored: importing SRT again replaces them. Media already loaded in the session remains selected when opening JSON, so check that it belongs to the project.
+### Resume a saved project
+
+1. Choose **Open** in the header, select the project JSON and close the reminder. **The file restores the cues and fillers.** Importing SRT again replaces the restored cue list.
+2. Reload the original song, background image or video, and external spectrum front and matte files you used. Check that any media already selected belongs to this project. On a different PC, install the same custom fonts.
+3. Check the preview. The app analyzes the song again for beat and volume responses and the generated spectrum. It keeps saved cuts, effects and colors. Loading media also updates the simple video duration, so check any custom duration before export.
+
+**Older JSON files** may lack cut details for some cues. Reload the original song and check those cues before saving a fresh JSON file.
+
+### Autosave and reset
 
 Autosave depends on origin, browser/profile and local-file location. Clearing browser data or using private mode can remove it. Save important work as JSON.
 
@@ -1085,6 +1096,7 @@ Increase pre/post gaps, choose longer fillers to reduce their count, and reduce 
 | Jerky motion | Check subtitle cadence; for spectrum check actual source/output fps and range alignment. Compare a short export rather than relying only on a heavy preview |
 | Slow or failed export | Test a few lines at 540p/720p and 30fps. Follow decoder, missing-font, memory or encoder errors shown by the app |
 | Only one MP4 downloaded | Allow multiple downloads or use the two individual links |
+| Effects or colors look different in an older project | Reload the original song and check the same cue at the same time. The app uses detected beats to reconstruct missing cut details. If you reimported SRT, [open the saved JSON again](#resume-a-saved-project) |
 | Media disappears on reopen | Reselect audio, background and external spectrum; JSON stores settings and subtitles, not media binaries. Do not reimport SRT |
 | Old app version still appears | Reload the updated site, or open HTML from the newly extracted ZIP rather than the old directory |
 

@@ -4,6 +4,7 @@
 const $ = id => document.getElementById(id), tr = J.layerText;
 let drag = null, pending = 0;
 const target = () => J.ui?.plan && J.cueAtTime(J.ui.plan,J.ui.t);
+const showingTarget = () => J.ui.displayedPlan === J.ui.plan && J.ui.displayedTime === J.ui.t;
 function geometry() {
   const S = J.ui, line = target();
   if (!S?.plan || J.freeAreaMode(S.project) !== 'custom' || !line?.text.length || line.interlude) return null;
@@ -87,7 +88,7 @@ J.initFreeAreaUI = () => {
   const door=document.createElement('button');
   door.type='button';door.id='freeAreaDoor';door.hidden=true;
   $('viewport').append(door);
-  const canToggle=()=>!drag && !J.ui.exporting && !J.layerSession?.busy;
+  const canToggle=()=>showingTarget() && !drag && !J.ui.exporting && !J.layerSession?.busy;
   door.addEventListener('pointerdown',e=>{
     if(e.button===0 && canToggle()) pauseAtPreviewTime();
   });
@@ -123,7 +124,7 @@ J.initFreeAreaUI = () => {
   }
   const canvas=$('view');
   canvas.addEventListener('pointerdown',e=>{
-    if(e.button!==0||J.ui.exporting||J.layerSession?.busy)return;
+    if(e.button!==0||!showingTarget()||J.ui.exporting||J.layerSession?.busy)return;
     const g=geometry(),kind=g&&hit(e,g);if(!kind)return;
     e.preventDefault();e.stopImmediatePropagation();
     pauseAtPreviewTime();J.uiApi.pushEdit();keepLooks();J.ensureFreeAreas(J.ui.project,J.ui.plan.lines);
