@@ -1,10 +1,12 @@
-# Manual publication
+# Packaging and publishing
 
-## Publishing v1.5.5
+## Publishing v1.6.0
 
-Upload the contents of the new `upload/` folder and attach `JIZURA-Layer-Studio-v1.5.5.zip` to your Release. Use the 1.5.5 entry in `CHANGELOG.md` for the release description. Both manuals, source files, licenses and verification tests are included.
+Publish the contents of the new `upload/` folder and tag that commit `v1.6.0`. Attach `JIZURA-Layer-Studio-v1.6.0.zip` to the new release. Use the 1.6.0 entry in `CHANGELOG.md` for the release description. Keep the v1.5.5 tag, release and ZIP available.
 
-After publication, check the **v1.5.5** header in both languages and open each manual from **User guide**. Replace existing files to update from 1.5.4.
+After publication, check the **v1.6.0** header in both languages and open each manual from **User guide**.
+
+Switch a project from 16:9 at 30 fps to 9:16 at 60 fps. Check that the layout adapts while each cut keeps its effects and colors. Save a new JSON copy, reopen it, switch back to the original settings and check again. Replace a single hold effect in Detailed mode and verify that the exported video preserves the other effects and colors.
 
 Fine-tune the colors, redraw a cue, turn off Snap to beat and save a project JSON file. In another tab, open the JSON and reload the original song, background video and external spectrum files one at a time. At each step, check the saved cuts, effects, colors and snap setting. While paused, use Shift+Left/Right to check that the video and custom band update together.
 

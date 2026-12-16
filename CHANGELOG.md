@@ -1,3 +1,12 @@
+## 1.6.0 — 2026-12-16
+
+- 画面比・fps・字幕時刻を変更しても、各カットの演出と配色を保持します。画面の大きさや字幕の長さに合わせて配置やタイミングを調整します。
+- 詳細モードでの演出カードの差し替え、帯の反対側の退場・装飾・加工の復元、つなぎの扱いを修正しました。
+- 動画書き出し前に保留中の編集を反映します。文字の破片の形を、フォントの読み込み順やキャッシュの状態に左右されにくくしました。
+- Changing the aspect ratio, fps or cue timing preserves the selected effects and colors. Layout geometry and timing adapt to the output.
+- Fixed individual card edits, restoration of the second side of a keep-clear band and handling of transitions at cue boundaries.
+- Video export applies pending edits before rendering. Glyph fragments use stable identifiers across font cache refreshes.
+
 ## 1.5.5 — 2026-12-16
 
 - プロジェクトJSONに各字幕のカット構成・演出・配色を記録し、JSONを開いたときや音源を読み込んだときに、一部の演出や色が変わる問題を修正しました。配色微調整後の色と、連続するつなぎの長さも保持します。

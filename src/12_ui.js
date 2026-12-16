@@ -301,6 +301,7 @@ function replan(drawTechniques = false) {
   else if (typeof drawTechniques==='function') S.plan=J.planAddedTechniques(S.project,audio,drawTechniques);
   else S.plan=J.plan(S.project,audio);
   if (J.freeAreaMode?.(S.project) === 'custom') J.ensureFreeAreas(S.project,S.plan.lines);
+  J.rememberPlannedLooks(S.project, S.plan);
   S.project.globalLook = J.globalLookBaseline(S.project, S.plan);
   // lines locked in older projects (seed only): take a snapshot now, so from here on they stay exactly as they are
   for (const [i, o] of Object.entries(S.project.overrides || {})) if (o && o.lock && !Array.isArray(o.lockedCuts)) { const snap = J.lineSnapshot(S.plan, +i); if (snap) o.lockedCuts = snap; }
@@ -888,7 +889,11 @@ function renderLines() {
     q('.txt').addEventListener('click', () => seek(ln.start + 0.001));
     q('.txt').addEventListener('dblclick', () => editLine(li, ln));
     q('.edit').addEventListener('click', () => editLine(li, ln));
-    if (q('.lay')) q('.lay').addEventListener('change', e => { setOv(i, { layout: e.target.value || undefined }); replan(); });
+    if (q('.lay')) q('.lay').addEventListener('change', e => {
+      setOv(i, { layout: e.target.value || undefined });
+      if (!e.target.value) J.releaseCutChoice(S.project, audioLike(), i, null, 'layout');
+      replan();
+    });
     if (q('.ncut')) q('.ncut').addEventListener('change', e => { remember(); setOv(i, { cuts: +e.target.value || undefined, single: undefined }); replan(); commit(); seek(ln.start + 0.001); });
     q('.tapfrom').addEventListener('click', () => startTap(i));
     q('.rng').addEventListener('click', e => setExportRange(i, e.shiftKey));
@@ -1090,6 +1095,7 @@ function setCutTech(i, k, group, key, edit = true) {
     if (Object.keys(cutLayouts).length) cur.cutLayouts = cutLayouts; else delete cur.cutLayouts;
   }
   if (Object.keys(cur).length) S.project.overrides[i] = cur; else delete S.project.overrides[i];
+  if (!key) J.releaseCutChoice(S.project, audioLike(), i, k, group);
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
@@ -2143,7 +2149,7 @@ function boot() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 J.ui = S;
 // Shared editor hooks used by the layer interface
-J.uiApi = { toast, replan, syncUI, syncOmakaseThemes, pause, seek, flushSave, loadAudioFile, restartPreview, exportRange, exportRangeLines, pushEdit, edGo,
+J.uiApi = { toast, replan, syncUI, syncOmakaseThemes, pause, seek, flushSave, flushPendingReplan, loadAudioFile, restartPreview, exportRange, exportRangeLines, pushEdit, edGo,
   audioLike, cueRerollTarget, queueThumbs,
   releaseThumbs(container) {
     for (const cv of container.querySelectorAll('canvas[data-g]')) {

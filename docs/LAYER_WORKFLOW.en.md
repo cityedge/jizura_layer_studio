@@ -1,6 +1,6 @@
 # User guide — JIZURA Layer Studio
 
-This is the short workflow for v1.5.5. See the [detailed user manual](../user_guide.en.md) for retained JIZURA features, including fonts, colors, techniques, locks and individual cut editing.
+This is the short workflow for v1.6.0. See the [detailed user manual](../user_guide.en.md) for retained JIZURA features, including fonts, colors, techniques, locks and individual cut editing.
 
 [日本語](LAYER_WORKFLOW.md) · [README](../README.en.md)
 
@@ -137,6 +137,8 @@ Detailed font addition and simple-video title settings can list installed PC fon
 ## Save and limitations
 
 Use **Save** to record each cue’s cuts, effects and colors in project JSON. Save before switching languages, which reloads the page. Use **Open** to restore cues and fillers, then reselect the original song, background and external spectrum files. Importing SRT again replaces the restored cues.
+
+When you switch from 16:9 to 9:16, text and shapes move to fit the new frame. Each cut keeps its effects and colors, even if you change the frame rate or cue timing. If you use a custom keep-clear band, check its portrait position too.
 
 Analyzing the song again preserves saved effects and the Snap to beat setting. Older projects may lack some cut details. Load the original song and check the result before saving a new copy. [Saving and resuming](../user_guide.en.md#saving-and-resuming)
 

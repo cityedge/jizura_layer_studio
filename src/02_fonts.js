@@ -246,27 +246,32 @@ function decompose(fontKey, ch, res) {
     });
   }
   pieces.sort((a, b) => b.area - a.area);
+  // id belongs to the tint cache and changes whenever fonts are warmed up.
+  // Fracture geometry must be independent of cache misses and playback order.
+  const glyphKey = J.sid(fontKey + '|' + ch);
+  pieces.forEach((piece, index) => { piece.fractureKey = J.h(glyphKey, index, 17); });
   return { ch, res, pieces };
 }
 
 /* split a piece into up to 3 convex fragments (for shatter) — local em coords around piece centre */
 J.fragments = (pc, seed) => {
-  if (pc.frags) return pc.frags;
+  if (pc.frags && pc.fragSeed === seed) return pc.frags;
   const w = pc.w, h = pc.h;
   let polys = [[[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]]];
   const cuts = Math.max(pc.w, pc.h) > 0.42 ? 2 : Math.max(pc.w, pc.h) > 0.2 ? 1 : 0;
   for (let c = 0; c < cuts; c++) {
     const next = [];
     for (const poly of polys) {
-      const ang = (w > h ? Math.PI / 2 : 0) + J.rs(seed, pc.id, c) * 0.5;
+      const ang = (w > h ? Math.PI / 2 : 0) + J.rs(seed, pc.fractureKey, c) * 0.5;
       const nx = Math.cos(ang), ny = Math.sin(ang);
       const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-      const off = J.rs(seed, pc.id, c, 7) * 0.12 * Math.max(w, h);
+      const off = J.rs(seed, pc.fractureKey, c, 7) * 0.12 * Math.max(w, h);
       const d0 = nx * cx + ny * cy + off;
       next.push(clipHalf(poly, nx, ny, d0, 1), clipHalf(poly, nx, ny, d0, -1));
     }
     polys = next.filter(p => p.length >= 3);
   }
+  pc.fragSeed = seed;
   pc.frags = polys.map(p => {
     const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cy = p.reduce((s, q) => s + q[1], 0) / p.length;
     return { poly: p, cx, cy };

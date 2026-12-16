@@ -54,7 +54,8 @@ J.cueFreeZones = (p,index,W,H) => {
   return p.freeAreaMode === 'custom' ? J.freeAreaGeometry(p,index,W,H).zones : J.sideZones(W,H,p.centerDir);
 };
 J.freeAreaParams = (params,layout,text,zone,dur,style,seed) => {
-  if (params?._motionPlan && J.recordMotionParams && J.replayMotionParams)
+  const recipe = params?._motionPlan;
+  if (recipe?.version === 1 && recipe.layout === layout && Number.isInteger(recipe.seed) && J.recordMotionParams && J.replayMotionParams)
     return J.replayMotionParams(J.recordMotionParams(params,layout),text,zone.w,zone.h,dur,style);
   return J.LAYOUTS[layout].plan(J.rng(seed),{text,n:J.glyphCount(text),W:zone.w,H:zone.h,dur},style);
 };

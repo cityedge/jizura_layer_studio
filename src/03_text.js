@@ -335,13 +335,14 @@ function drawPieces(env, it, g, ch, gx, gy, crot, sx, sy, col, alpha, px) {
 }
 
 function fragList(glyph, seed) {
-  if (glyph.frags) return glyph.frags;
+  if (glyph.frags && glyph.fragSeed === seed) return glyph.frags;
   const out = [];
   for (const p of glyph.pieces) {
     const fr = J.fragments(p, seed);
     if (fr.length <= 1) { out.push(p); continue; }
     for (const f of fr) out.push({ src: p, poly: f.poly, fx: f.cx, fy: f.cy, cx: p.cx + f.cx, cy: p.cy + f.cy, w: p.w, h: p.h, area: p.area / fr.length, id: p.id * 8 + out.length });
   }
+  glyph.fragSeed = seed;
   glyph.frags = out;
   return out;
 }

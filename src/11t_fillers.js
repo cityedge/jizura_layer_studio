@@ -28,6 +28,26 @@ J.cueTimestamp = time => {
   return String(Math.floor(ms / 60000)).padStart(2, '0') + ' ' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') + ' ' + String(ms % 1000).padStart(3, '0');
 };
 J.resolveCueText = cue => cue.text.replace(/\[timestamp\]/g, () => J.cueTimestamp(cue.start));
+// A timestamp is a display value. Moving its cue should update its digits
+// without losing its cuts, including cuts separated at word boundaries.
+J.retimeTimestampCuts = (cuts, previous, text) => {
+  if (typeof previous !== 'string' || !previous || previous === text) return cuts;
+  const compact = value => Array.from(value.replace(/\s/gu, ''));
+  const old = compact(previous).join(''), next = compact(text);
+  let offset = 0;
+  if (Array.from(old).length !== next.length && cuts.length > 1) return [];
+  return cuts.map(c => {
+    if (typeof c?.utext !== 'string') return null;
+    if (c.utext === previous || c.recap) return { ...c, utext:text, updateText:true };
+    const token = compact(c.utext).join(''), at = old.indexOf(token, offset);
+    if (at < 0) return null;
+    offset = at + token.length;
+    const start = Array.from(old.slice(0, at)).length;
+    let i = start;
+    const utext = c.utext.replace(/\S/gu, () => next[i++] ?? '');
+    return { ...c, utext, updateText:true };
+  });
+};
 const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 const charCount = text => segmenter ? [...segmenter.segment(text.replace(/\s/g, ''))].length : [...text.replace(/\s/g, '')].length;
 J.fillerAnalysis = (project, settings, media = {}) => {
@@ -123,7 +143,8 @@ J.plan = (project, audio) => {
   const parts = J.subtitleParts ? J.subtitleParts(project.subtitleCues) : project.subtitleCues.map(() => 0);
   const entries = project.subtitleCues.map((cue, index) => ({ cue: { ...cue, part: parts[index] }, index }));
   const make = group => plan({ ...project, lyrics: group.map(e => e.cue.text).join('\n\n'),
-    subtitleCues: group.map(e => ({ ...e.cue, text: J.resolveCueText(e.cue) })),
+    subtitleCues: group.map(e => ({ ...e.cue, text: J.resolveCueText(e.cue),
+      timestampTemplate: e.cue.text.includes('[timestamp]') ? e.cue.text : null })),
     _partPalettes: project._unifyPalettes?.[group[0]?.cue.filler ? 'filler' : 'normal'],
     _cueUnits: project._cueUnits ? Object.fromEntries(group.map((e, i) => [i, project._cueUnits[e.index]])) : null,
     overrides: Object.fromEntries(group.map((e, i) => [i, project.overrides?.[e.index] || {}])) }, audio);

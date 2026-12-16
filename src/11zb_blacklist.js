@@ -68,9 +68,10 @@ J.drawAllowsRepeat = (p,cut) => !p[filterKey] || !cut || (
 );
 J.planTechniqueDraw = (p,audio,mode) => J.plan(J.techniqueDrawProject(p,mode),audio);
 J.planGlobalTechniqueDraw = (p,audio) => {
-  const draft = J.techniqueDrawProject(p);
+  // Explicit global actions can request a fresh draw even with the same seed.
+  const draft = J.techniqueDrawProject({...p, localLooks:null});
   const result = J.plan(draft,audio);
-  if (draft !== p) J.captureLocalLooks(p,result,audio);
+  J.captureLocalLooks(p,result,audio);
   return result;
 };
 // New lyrics and regenerated fillers can share a plan with existing subtitles.

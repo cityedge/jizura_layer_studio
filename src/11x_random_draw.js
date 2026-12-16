@@ -30,6 +30,7 @@ J.fitRandomCueCuts = (source, duration) => {
   const ratio = duration / Math.max(0.001, total);
   return cuts.map(c => {
     for (const key of ['fraction', 'inDur', 'outDur', 'transDur']) c[key] *= ratio;
+    if (c.twin?.outDur != null) c.twin.outDur *= ratio;
     if (c.morph) c.morph.dur *= ratio;
     c.events = (c.events || []).map(e => ({ ...e, dt: e.dt * ratio, dur: e.dur * ratio }));
     return durations(c);
@@ -61,6 +62,8 @@ J.makeRandomCue = (p, current, index, audio, rng) => {
   if (!cuts?.length) throw new Error(J.layerText('この字幕をランダム化できません。', 'This cue cannot be randomized.'));
   cuts.forEach((c, i) => {
     const src = source[i], dur = c.fraction * pitch;
+    delete c.twin; // The temporary draw only supplies geometry for a new random composition.
+    delete c.pendingJoin;
     const text = src.text, n = Math.max(J.glyphCount(text), src.companion ? J.glyphCount(src.companion.text) : 0);
     const W = src.zone?.w || generated.W, H = src.zone?.h || generated.H;
     const st = copy(src.renderLook?.style || J.resolveStyle({ ...effective, fonts, colors: { enabled: false } }));
@@ -130,6 +133,11 @@ J.mergeCueDrawCuts = (oldCuts, freshCuts, mode) => {
   const fields = mode === 'style' ? visual : mode === 'mood' ? motion : [...visual, ...motion];
   return oldCuts.map((old, i) => {
     const c = copy(old), fresh = freshCuts[i];
+    if (mode === 'mood') {
+      delete c.pendingJoin;
+      if (fresh.twin) c.twin = copy(fresh.twin); else delete c.twin;
+    }
+    if (mode === 'style' && c.twin) { delete c.twin.treat; delete c.twin.treatP; }
     for (const field of fields) if (fresh[field] !== undefined) c[field] = copy(fresh[field]);
     if (fresh.renderLook) {
       c.renderLook ||= copy(fresh.renderLook);

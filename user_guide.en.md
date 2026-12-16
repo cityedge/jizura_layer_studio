@@ -1,10 +1,10 @@
-# JIZURA Layer Studio v1.5.5 User Manual
+# JIZURA Layer Studio v1.6.0 User Manual
 
 JIZURA Layer Studio animates lyrics and subtitles with typography, motion, graphics and ornaments. Create a **silent front/matte MP4 pair** for external compositing, or a **simple MP4 video** with an image/video background and optional audio already combined. Built on JIZURA's effects engine, it provides SRT editing, fillers, cue-level draws, themes, generated/external spectra and binary or translucent layer output.
 
 [Open app](https://cityedge.github.io/jizura_layer_studio/en/) · [README](README.en.md) · [日本語マニュアル](user_guide.md) · [Publishing instructions](docs/PUBLISHING.en.md)
 
-This manual describes the controls and behavior of v1.5.5.
+This manual describes the controls and behavior of v1.6.0.
 
 ## Contents
 
@@ -204,7 +204,7 @@ Detected beats inform internal cut timing, and energy can affect animation. This
 
 With SRT, edited cue start/end times define the subtitle interval. Loading a song does not replace them with beat times. Cuts within those intervals can still use beat information.
 
-Dragging a cue moves its interval and causes internal cuts to be recalculated. It does not move the song's beat grid. These are separate layers of timing information.
+Dragging a cue moves its cuts along with it and preserves their effects and colors. The song's beat grid stays in place.
 
 | Setting | Purpose |
 |---|---|
@@ -486,7 +486,7 @@ All modes preserve text, cue times and locks. Everything clears that cue's manua
 
 After Random, 2–4 replace their own groups and 5 changes only colors. 6 removes the random composition and redraws within the retained base settings, including subsequent Style/Mood changes. Pre-random manual choices return except for groups replaced by 2–4. Ctrl-Z restores the exact preceding result. Random compositions are saved in project JSON. Random uses at most three ornaments and one extra screen-effect event per cut, reducing density further for busy layouts or strong cameras.
 
-During playback, the preview seeks to 0.3 seconds before the subtitle (clamped to zero) and keeps playing. Repeated 6 presses during that lead-in keep the same target. While paused, rerolling seeks to the cue start and remains paused. Normal cues and fillers are eligible. In a gap, nothing is rerolled; overlapping cues use the latest start. The button shows the target number. Ctrl-Z restores the previous draw, and project JSON retains results. Changing global settings rebuilds the composition under those settings.
+During playback, the preview seeks to 0.3 seconds before the subtitle (clamped to zero) and keeps playing. Repeated 6 presses during that lead-in keep the same target. While paused, rerolling seeks to the cue start and remains paused. Normal cues and fillers are eligible. In a gap, nothing is rerolled; overlapping cues use the latest start. The button shows the target number. Ctrl-Z restores the previous draw, and project JSON retains results. Changing aspect ratio or fps preserves the selected effects and colors.
 
 ### Unity and typesetting
 
@@ -986,6 +986,14 @@ Front-only output cannot reconstruct correct partial opacity. Export the matchin
 
 ## Saving and resuming
 
+### Using the same motion in landscape and portrait
+
+Once you have a composition you like in 16:9, switch to 9:16. Each cut keeps its assigned lyrics, layout type, entrance, hold, exit, decorations, treatment, background effect, camera, palette and font choices. Positions and sizes adapt to the new frame. If you use a custom keep-clear band, check its portrait setting. A band near one edge can move all the text to the other side.
+
+Changing fps or resolution and shifting the entire SRT preserve the selected effects. A gap, overlap or part break between cues disables the transition at that boundary. The saved transition can play again when the cues meet its requirements.
+
+To change just one effect, select its card in Advanced mode. For example, changing a hold preserves the layout and palette. Auto-compose, Shuffle, subtitle draws, text edits, cut count changes and motion pitch adjustments can change the composition according to the operation. The exact appearance depends on the frame shape, frame times, available fonts and beats in the audio.
+
 Use **Save** in the header to download a project JSON file. Even immediately after Auto-compose, the file records the cuts, effects and colors applied to each cue. The project name primarily supplies the output filename.
 
 | Information | In JSON? |
@@ -1015,7 +1023,7 @@ Use **Save** in the header to download a project JSON file. Even immediately aft
 2. Reload the original song, background image or video, and external spectrum front and matte files you used. Check that any media already selected belongs to this project. On a different PC, install the same custom fonts.
 3. Check the preview. The app analyzes the song again for beat and volume responses and the generated spectrum. It keeps saved cuts, effects and colors. Loading media also updates the simple video duration, so check any custom duration before export.
 
-**Older JSON files** may lack cut details for some cues. Reload the original song and check those cues before saving a fresh JSON file.
+**Older JSON files** still open. The app uses the saved cut details and fills in missing ones when it opens the file. Effects and colors that were never recorded may differ. Reload the original song, check the result and save a new copy. Keep the original JSON in case you return to the older version.
 
 ### Autosave and reset
 
@@ -1096,7 +1104,7 @@ Increase pre/post gaps, choose longer fillers to reduce their count, and reduce 
 | Jerky motion | Check subtitle cadence; for spectrum check actual source/output fps and range alignment. Compare a short export rather than relying only on a heavy preview |
 | Slow or failed export | Test a few lines at 540p/720p and 30fps. Follow decoder, missing-font, memory or encoder errors shown by the app |
 | Only one MP4 downloaded | Allow multiple downloads or use the two individual links |
-| Effects or colors look different in an older project | Reload the original song and check the same cue at the same time. The app uses detected beats to reconstruct missing cut details. If you reimported SRT, [open the saved JSON again](#resume-a-saved-project) |
+| Effects or colors look different in an older project | Reload the original song and check the same cue at the same time. Reloading audio cannot reliably recover cut details missing from older JSON files. If you reimported SRT, [open the saved JSON again](#resume-a-saved-project) |
 | Media disappears on reopen | Reselect audio, background and external spectrum; JSON stores settings and subtitles, not media binaries. Do not reimport SRT |
 | Old app version still appears | Reload the updated site, or open HTML from the newly extracted ZIP rather than the old directory |
 

@@ -77,39 +77,137 @@ const normalizeLookContext = values => {
   result[24] = null;
   return result;
 };
-const savedLookContext = context => {
-  try { return JSON.stringify(canonical(normalizeLookContext(JSON.parse(context)))); } catch { return null; }
-};
+// Keep reading the v1 context/key strings. They describe the complete editor
+// state, not the identity of a draw. In particular the output clock, shape,
+// candidate pools and the placement of a cue do not own its chosen techniques.
+function readArray(value) {
+  try { const a = JSON.parse(value); return Array.isArray(a) ? a : null; }
+  catch { return null; }
+}
 J.localLookContext = p => JSON.stringify(canonical(normalizeLookContext([
   ...['style','mood','seed','fx','enabled','fonts','colors','extra','wa','horror','typo','kinetic','lang','unify','typeset','centerDir','centerFree','aspect','fps'].map(k => p[k]),
   p.timing?.bpm, p.timing?.offset, p.timing?.snap, p.timing?.lineScale, null, null,
   ...(J.normalizeMotionPitch(p.motionPitch) === 1 ? [] : [J.normalizeMotionPitch(p.motionPitch)]),
 ])));
-const cueKey = (text, start, end, part, ov) => JSON.stringify([text, start, end, part, ov]);
-J.localLookFor = (p, ln, ov, index, start, end) => {
-  const saved = p.localLooks;
-  const entry = saved && p._savedLocalLookContext === p._localLookContext && saved.lines?.[ln.cueId ?? ('line-' + index)];
-  if (entry?.key === cueKey(ln.text, start, end, ln.part, ov)) return entry.cuts;
+// Older files embedded a complete second copy of randomDraw / lockedCuts in
+// this string. Keep the tuple readable without duplicating entire compositions.
+const cueKey = (text, start, end, part, ov) => JSON.stringify([text, start, end, part, {
+  seed: ov.seed, drawSerial: ov.drawSerial, cuts: ov.cuts, single: ov.single, motionPitch: ov.motionPitch,
+  randomDraw: ov.randomDraw ? true : undefined, lock: ov.lock, layout: ov.layout,
+  cutTech: ov.cutTech, cutLayouts: ov.cutLayouts,
+}]);
+function drawContext(p) {
+  const saved = readArray(p.localLooks?.context);
+  if (!saved || saved[0] !== p.style || saved[2] !== p.seed ||
+      J.normalizeMotionPitch(saved[25]) !== J.normalizeMotionPitch(p.motionPitch)) return null;
+  const changed = (a, b) => JSON.stringify(canonical(a)) !== JSON.stringify(canonical(b));
+  const fx = Object.fromEntries(Object.entries(p.fx || {}).filter(([k,v]) => saved[3]?.[k] !== v));
+  return { size: J.designSize(saved[17]), fx: Object.keys(fx).length ? fx : null,
+    fonts: changed(saved[5], p.fonts), colors: changed(colorContext(saved[6]), colorContext(p.colors)) };
+}
+function sameCueDraw(key, text, ov, template) {
+  if (!key || (key[0] !== text && !(template && J.resolveCueText({text:template,start:key[1]}) === key[0]))) return false;
+  const prior = key[4] || {};
+  // Manual card choices are applied on top of the original draw. Seed and
+  // serial change on an explicit reroll, not when the user moves the cue.
+  return ['seed','drawSerial','cuts','single','motionPitch'].every(k => prior[k] === ov[k]) &&
+    !!prior.randomDraw === !!ov.randomDraw;
+}
+J.localLookFor = (p, ln, ov, index, start, end, style) => {
+  const ctx = p._drawContext;
+  const entry = ctx && p.localLooks.lines?.[ln.cueId ?? ('line-' + index)];
+  const key = entry && readArray(entry.key);
+  if (entry && Array.isArray(entry.cuts) && sameCueDraw(key, ln.text, ov, p.subtitleCues?.[index]?.timestampTemplate)) {
+    const cuts = key[0] === ln.text ? entry.cuts : J.retimeTimestampCuts(entry.cuts, key[0], ln.text);
+    if (!ctx.fx && !ctx.colors && !ctx.fonts) return cuts;
+    // Isolate display edits from the selection. A cue-local palette or
+    // typeface still takes precedence over the global manual controls.
+    return cuts.map(c => {
+      if (!c) return c;
+      let cut = c;
+      if (ctx.fx && c.renderLook) {
+        const look = c.renderLook, fx = { ...look.fx, ...ctx.fx };
+        const hud = fx.hud === 'on' || (fx.hud !== 'off' && !!look.style.hud);
+        cut = { ...c, renderLook: { ...look, fx, hud } };
+      }
+      if (!ov.cueLook && !ov.randomDraw) {
+        if (ctx.colors && cut.renderLook) {
+          const look = cut.renderLook;
+          cut = { ...cut, renderLook: { ...look, style: { ...look.style, schemes: style.schemes } } };
+        }
+        if (ctx.fonts) {
+          const roles = Object.fromEntries(Object.entries(style.fonts).map(([k,v]) => [k,v[0]]));
+          cut = J.retargetCutFonts({ ...cut }, roles, { style, styleKey:p.style, fx:p.fx, hud:!!style.hud });
+        }
+      }
+      return cut;
+    });
+  }
   if (ov.randomDraw?.text === ln.text && Array.isArray(ov.randomDraw.cuts))
     return J.fitRandomCueCuts(ov.randomDraw.cuts, end - start);
   return null;
 };
 const plan = J.plan;
-J.plan = (p, audio) => plan({ ...p, _localLookContext: J.localLookContext(p), _savedLocalLookContext: savedLookContext(p.localLooks?.context) }, audio);
+J.plan = (p, audio) => plan({ ...p, _drawContext: drawContext(p) }, audio);
 J.captureLocalLooks = (p, current) => {
   const lines = {};
   current.lines.forEach(ln => {
-    const i = ln.index, cuts = J.lineSnapshot(current, i), id = p.subtitleCues?.[i]?.id ?? ('line-' + i);
-    if (cuts) lines[id] = { key: cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[i] || {}), cuts };
+    const i = ln.index, id = p.subtitleCues?.[i]?.id ?? ('line-' + i);
+    if (ln.interlude) {
+      // Standalone interlude cards are stripped from Layer Studio's tracks.
+      // Their scheduled effects still belong to the timeline, not a lyric.
+      lines[id] = { duration: ln.end - ln.start, interlude: current.events
+        .filter(e => e.line == null && e.t >= ln.start && e.t < ln.end)
+        .map(e => ({ dt:e.t - ln.start, type:e.type, amp:e.amp, dur:e.dur })) };
+    } else {
+      const cuts = J.lineSnapshot(current, i);
+      if (cuts) lines[id] = { key: cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[i] || {}), cuts };
+    }
   });
-  p.localLooks = { context: J.localLookContext(p), lines };
+  p.localLooks = { version: 2, context: J.localLookContext(p), lines };
+};
+// Keep even an unedited global draw available to the first resize, timing edit,
+// browser autosave and undo. Never write to the project from a planning probe.
+J.rememberPlannedLooks = (p, current) => {
+  const saved = p.localLooks;
+  if (!saved?.lines || saved.context !== J.localLookContext(p) || current.lines.some(ln => {
+    if (!ln.text || ln.interlude) return false;
+    const i = ln.index, entry = saved.lines[p.subtitleCues?.[i]?.id ?? ('line-' + i)];
+    return entry?.key !== cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[i] || {});
+  })) J.captureLocalLooks(p, current);
 };
 J.rekeyLocalLooks = (p, current) => {
   p.localLooks.context = J.localLookContext(p);
   for (const ln of current.lines) {
     const key = p.subtitleCues?.[ln.index]?.id ?? ('line-' + ln.index), entry = p.localLooks.lines[key];
-    if (entry) entry.key = cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[ln.index] || {});
+    if (entry?.cuts) entry.key = cueKey(ln.text, ln.start, ln.end, ln.part, p.overrides?.[ln.index] || {});
   }
+};
+// Releasing a pinned card explicitly requests its automatic value. Recompute
+// only that group, with the stored text split, even after saving a manual edit.
+J.releaseCutChoice = (p, audio, index, slot, group) => {
+  const id = p.subtitleCues?.[index]?.id ?? ('line-' + index);
+  const entry = p.localLooks?.lines?.[id], ov = p.overrides?.[index] || {};
+  if (!entry?.cuts || ov.lock) return;
+  const groups = {
+    layout:['layout','params','twinParams','frame'], enter:['enter','inDur'], exit:['exit','outDur'],
+    hold:['hold'], decor:['decor'], treat:['treat','treatP'], cam:['cam','camP'], bg:['bg','bgP'],
+    trans:['trans','transP','transDur','morph','pendingJoin'],
+  };
+  if (!Object.hasOwn(groups, group)) return;
+  const draft = { ...p, localLooks:{...p.localLooks, lines:{...p.localLooks.lines}}, _cueUnits:{[index]:entry.cuts} };
+  delete draft.localLooks.lines[id];
+  const auto = J.lineSnapshot(J.planTechniqueDraw(draft, audio), index);
+  if (!auto || auto.length !== entry.cuts.length) return;
+  entry.cuts.forEach((cut, k) => {
+    if (slot != null && slot !== k) return;
+    for (const field of groups[group]) {
+      if (auto[k][field] === undefined) delete cut[field]; else cut[field] = auto[k][field];
+    }
+    if (group === 'exit' && cut.twin) { delete cut.twin.exit; delete cut.twin.outDur; }
+    if (group === 'treat' && cut.twin) { delete cut.twin.treat; delete cut.twin.treatP; }
+    if (group === 'decor' && cut.twin) delete cut.twin.decor;
+  });
 };
 J.cueRerollModes = [
   ['all', '全体変更', 'Everything'], ['style', 'スタイル変更', 'Style'], ['mood', '雰囲気変更', 'Mood'],

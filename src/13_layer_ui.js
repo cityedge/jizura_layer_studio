@@ -248,6 +248,7 @@ async function exportVideo(simple, frontOnly = false) {
   if (J.ui.exporting) return;
   // Commit the focused editor before capturing the plan; never export stale valid data.
   document.activeElement?.blur();
+  J.uiApi.flushPendingReplan();
   syncCueErrors();
   if (J.layerCueEditsInvalid) return;
   if (simple && $('simpleExport').disabled) return;

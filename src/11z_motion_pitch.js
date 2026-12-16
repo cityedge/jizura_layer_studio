@@ -29,6 +29,10 @@ const lookFor = (p, current, i, c) => c.renderLook || (() => {
 function retime(c, old, actual, pitch, base, fixed) {
   const n = Math.max(J.glyphCount(actual.text), J.glyphCount(actual.companion?.text || ''));
   const dur = c.fraction * pitch, oldPitch = J.normalizeMotionPitch(old.motionPitch);
+  if (old.twin) {
+    c.twin = copy(old.twin);
+    if (c.twin.outDur != null) c.twin.outDur = Math.min(c.twin.outDur * oldPitch / pitch, c.fraction * .92);
+  } else delete c.twin;
   const compatible = !J.LAYOUTS[old.layout].fits || J.LAYOUTS[old.layout].fits(n);
   if (compatible) {
     c.layout = old.layout;
@@ -104,7 +108,16 @@ J.prepareMotionPitch = (p, current, audio, value, index = null) => {
     cuts.forEach((c, k) => {
       const pos = offset + c.fraction * .5;
       const slot = fixed ? k : Math.max(0, edges.findIndex(t => t >= pos));
-      retime(c, old[Math.min(slot, old.length - 1)], generated[k], pitch, base, fixed);
+      // A join between two cuts must never migrate to the preceding subtitle
+      // when slowing down collapses the first few cuts into one.
+      const source = old[Math.min(slot, old.length - 1)];
+      retime(c, source, generated[k], pitch, base, fixed);
+      if (k === 0 && source !== old[0]) {
+        const first = old[0], scale = J.normalizeMotionPitch(first.motionPitch) / pitch;
+        c.trans = first.trans; c.transP = copy(first.transP || {});
+        c.transDur = Math.min((first.transDur || 0) * scale, c.fraction * .45);
+        c.morph = first.morph ? { dur: Math.min(first.morph.dur * scale, c.fraction * .45) } : null;
+      }
       offset += c.fraction;
     });
     if (ov.randomDraw) ov.randomDraw.cuts = copy(cuts);

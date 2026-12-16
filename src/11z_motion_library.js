@@ -65,7 +65,7 @@ J.captureMotionRecipe = (p, current, index) => {
     const layoutPlan = recorded(c.params, c.layout), twinPlan = c.twinParams ? recorded(c.twinParams, c.layout) : null;
     const shape = { chars: J.glyphCount(c.utext), words: J.chunkText(c.utext).map(w => J.glyphCount(w)), whitespace: J.isWhitespaceText(c.utext) };
     const renderLook = c.renderLook || { style: base.style, styleKey: base.styleKey, fx: base.fx, hud: base.hud };
-    delete c.utext; delete c.params; delete c.twinParams;
+    delete c.utext; delete c.timestampText; delete c.params; delete c.twinParams; delete c.frame; delete c.pendingJoin;
     recipe.cuts.push({ ...c, renderLook: copy(renderLook), layoutPlan, twinPlan, shape });
   });
   return J.validateMotionRecipe(recipe);
@@ -159,6 +159,7 @@ J.prepareMotionApply = (project, current, index, input, audio, sampleUnits = nul
     if (J.LAYOUTS[c.layout].fits && !J.LAYOUTS[c.layout].fits(n)) fail('この文字数ではレイアウトを適用できません。', 'This layout does not support this text length.');
     for (const d of [J.ENTER[c.enter], J.EXIT[c.exit]]) if (d.maxChars && n > d.maxChars) fail('字幕の文字数が登場／退場の条件に合いません。', 'Text length does not meet entrance/exit requirements.');
     c.motionPitch = recipe.motionPitch;
+    c.frame = [draft.W, draft.H];
     c.params = replayParams(saved.layoutPlan, actual.text, actual.zone?.w || draft.W, actual.zone?.h || draft.H, c.fraction * recipe.motionPitch, st);
     c.twinParams = actual.companion ? replayParams(saved.twinPlan || saved.layoutPlan, actual.companion.text, actual.companion.zone.w, actual.companion.zone.h, c.fraction * recipe.motionPitch, st) : null;
     for (const k of ['layoutPlan', 'twinPlan', 'shape']) delete c[k];
