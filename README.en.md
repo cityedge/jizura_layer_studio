@@ -1,6 +1,15 @@
 # JIZURA Layer Studio
 **Animated subtitle layers · cityedge fork · v1.6.0**
 
+> [!IMPORTANT]
+> **Development has moved to [SRT Motion Studio 2](https://github.com/cityedge/srt_motion_studio).**
+>
+> Version 1.6.0 is the final release of JIZURA Layer Studio. The two apps use different project formats. Keep using v1.6.0 to edit existing v1 projects.
+>
+> **[Launch SRT Motion Studio 2](https://cityedge.github.io/srt_motion_studio/)** · [Download the latest version](https://github.com/cityedge/srt_motion_studio/releases/latest)
+>
+> [Launch JIZURA Layer Studio v1.6.0](https://cityedge.github.io/jizura_layer_studio/) · [Download v1.6.0](https://github.com/cityedge/jizura_layer_studio/releases/tag/v1.6.0)
+
 **Motion library…** saves a subtitle’s motion for previewing and applying to new lyrics. Export/import the shared collection as dedicated JSON. [Instructions](user_guide.en.md#motion-library)
 
 Open **Blacklist…** beside it to choose individual backgrounds, decorations or other parts to exclude from future draws across projects. [Using the blacklist](user_guide.en.md#excluding-parts-from-future-draws)

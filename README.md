@@ -2,6 +2,16 @@
 
 **字幕レイヤー制作ツール · cityedge fork · v1.6.0**
 
+> [!IMPORTANT]
+> **後継アプリ [SRT Motion Studio 2](https://github.com/cityedge/srt_motion_studio) を公開しました。**
+>
+> JIZURA Layer Studio は v1.6.0 が最終版です。今後の機能開発は SRT Motion Studio 2 で行います。
+> v1 と v2 のプロジェクトには互換性がありません。v1 で作成したプロジェクトの編集には、引き続き旧版をお使いください。
+>
+> **[SRT Motion Studio 2 を起動](https://cityedge.github.io/srt_motion_studio/)** ・ [新版をダウンロード](https://github.com/cityedge/srt_motion_studio/releases/latest)
+>
+> [旧版 v1.6.0 を起動](https://cityedge.github.io/jizura_layer_studio/) ・ [旧版をダウンロード](https://github.com/cityedge/jizura_layer_studio/releases/tag/v1.6.0)
+
 「モーションライブラリ…」で、気に入った字幕の演出を保存し、別の歌詞で試写・適用できます。共通ライブラリのJSON持ち出しにも対応します。[使い方](user_guide.md#モーションライブラリ)
 
 その右隣の「ブラックリスト…」では、現在のカットから、今後の抽選で避けたい背景・装飾などを一つずつ選べます。登録した部品は曲をまたいで覚えておけます。[ブラックリストの使い方](user_guide.md#好みに合わない部品をブラックリストに登録する)
